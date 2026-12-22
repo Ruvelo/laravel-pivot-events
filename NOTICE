@@ -1,0 +1,11 @@
+Laravel Pivot Events
+Copyright 2026 Francois Bultez
+
+This package continues fico7489/laravel-pivot
+(https://github.com/fico7489/laravel-pivot),
+Copyright 2017 Filip Horvat, licensed under the MIT License.
+
+It keeps that package's API: its PivotEventTrait, the six pivot events and
+their listener arguments, and the class names of its traits and relations.
+The code was rewritten for Laravel 12 and 13; CHANGELOG.md and the README's
+"What changed, on purpose" list how its behaviour differs.
