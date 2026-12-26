@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ruvelo\PivotEvents\Traits;
 
 use Illuminate\Events\QueuedClosure;
+use Illuminate\Support\Testing\Fakes\EventFake;
 
 /**
  * Adds pivotAttaching, pivotAttached, pivotDetaching, pivotDetached,
@@ -63,6 +64,30 @@ trait PivotEventTrait
         return ! empty($result) ? $result : static::$dispatcher->{$method}(
             "eloquent.{$event}: ".static::class, [$this, $relation, $ids, $attributes]
         );
+    }
+
+    /**
+     * Whether firing any of these events would reach a listener, an observer
+     * or a $dispatchesEvents class. Always true under Event::fake(), which
+     * records events nobody listens to.
+     */
+    public function hasPivotListeners(string ...$events): bool
+    {
+        if (! isset(static::$dispatcher)) {
+            return false;
+        }
+
+        if (static::$dispatcher instanceof EventFake) {
+            return true;
+        }
+
+        foreach ($events as $event) {
+            if (isset($this->dispatchesEvents[$event]) || static::$dispatcher->hasListeners("eloquent.{$event}: ".static::class)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @param  QueuedClosure|callable|array<array-key, mixed>|class-string  $callback */

@@ -114,6 +114,46 @@ final class PivotEventsTest extends TestCase
         }
     }
 
+    public function test_detach_with_no_ids_and_no_listeners_reads_nothing_first(): void
+    {
+        $this->user->roles()->attach([1, 2]);
+        Event::forget('eloquent.pivot*');
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->assertSame(2, $this->user->roles()->detach());
+
+        $queries = array_column(DB::getQueryLog(), 'query');
+        DB::disableQueryLog();
+        $this->assertCount(1, $queries);
+        $this->assertStringStartsWith('delete', strtolower($queries[0]));
+    }
+
+    public function test_detach_with_no_ids_still_reads_the_ids_for_a_listener_of_one_model(): void
+    {
+        $this->user->roles()->attach([1, 2]);
+        Event::forget('eloquent.pivot*');
+        $seen = null;
+        User::pivotDetached(function ($model, $relation, $ids) use (&$seen): void {
+            $seen = $ids;
+        });
+
+        $this->user->roles()->detach();
+
+        $this->assertSame([1, 2], $seen);
+    }
+
+    public function test_detach_with_no_ids_fires_under_event_fake(): void
+    {
+        $this->user->roles()->attach([1, 2]);
+        Event::forget('eloquent.pivot*');
+        Event::fake();
+
+        $this->user->roles()->detach();
+
+        Event::assertDispatched('eloquent.pivotDetached: '.User::class, fn (string $name, array $payload): bool => $payload[2] === [1, 2]);
+    }
+
     public function test_nothing_to_write_fires_nothing(): void
     {
         $this->user->roles()->attach([]);

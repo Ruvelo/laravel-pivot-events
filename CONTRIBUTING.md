@@ -43,4 +43,5 @@ composer check
 | `src/Traits/PivotEventTrait.php` | The model trait: the events, their registration methods, firing |
 | `src/Traits/FiresPivotEventsTrait.php` | What `attach()`, `detach()`, `updateExistingPivot()`, `sync()` and `toggle()` fire |
 | `src/Traits/ExtendRelationsTrait.php`, `src/Relations/` | The relations the trait gives the model |
+| `src/Traits/ExtendFireModelEventTrait.php` | fico7489's `fireModelEvent()` with the relation and ids, for models that used it directly |
 | `src/LegacyAliases.php` | fico7489/laravel-pivot's class names |
