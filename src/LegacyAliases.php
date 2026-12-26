@@ -24,6 +24,7 @@ final class LegacyAliases
         'traits\\pivoteventtrait' => Traits\PivotEventTrait::class,
         'traits\\extendrelationstrait' => Traits\ExtendRelationsTrait::class,
         'traits\\firespivoteventstrait' => Traits\FiresPivotEventsTrait::class,
+        'traits\\extendfiremodeleventtrait' => Traits\ExtendFireModelEventTrait::class,
         'relations\\belongstomanycustom' => Relations\BelongsToMany::class,
         'relations\\morphtomanycustom' => Relations\MorphToMany::class,
     ];

@@ -60,6 +60,11 @@ trait FiresPivotEventsTrait
      */
     public function detach($ids = null, $touch = true)
     {
+        // Reading every id costs a query: skipped when nobody would hear the events.
+        if ($ids === null && ! $this->pivotEventsAreHeard('pivotDetaching', 'pivotDetached')) {
+            return parent::detach($ids, $touch);
+        }
+
         // Every row this relation would delete: its wherePivot() constraints apply.
         $keys = $ids === null
             ? $this->castKeys($this->newPivotQuery()->pluck($this->relatedPivotKey)->all())
@@ -175,6 +180,11 @@ trait FiresPivotEventsTrait
         }
 
         return $this->parent->firePivotEvent($event, $halt, (string) $this->getRelationName(), $keys, $records);
+    }
+
+    protected function pivotEventsAreHeard(string ...$events): bool
+    {
+        return method_exists($this->parent, 'hasPivotListeners') && $this->parent->hasPivotListeners(...$events);
     }
 
     /**

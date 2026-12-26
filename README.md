@@ -16,6 +16,8 @@
 
 Eloquent events for pivot tables: `attach()`, `detach()`, `sync()`, `toggle()` and `updateExistingPivot()` fire `pivotAttached`, `pivotDetached` and `pivotUpdated`, with the API of `fico7489/laravel-pivot`. That package stops at Laravel 12: on Laravel 13, Composer quietly installs its 2018 release instead. This one is for Laravel 12 and 13, and it reports what Laravel actually writes: ids given as collections, arrays of models or enums, rows deleted by `detach()`, and changes a listener cancelled.
 
+Built to [the Ruvelo Five](https://ruvelo.github.io/#five): compact, correct, clear, complete, customisable.
+
 ## Quick start
 
 ```
@@ -60,7 +62,7 @@ Coming from fico7489/laravel-pivot? Swap the package; your models work as they a
 
 Ids can be given in any form Laravel takes: an id, an array of ids or of `id => attributes`, a model, a collection, an array of models, a backed enum.
 
-`attach()` and `detach()` fire once for all their ids. `sync()` fires as Laravel writes: one `pivotDetaching`/`pivotDetached` for the rows it removes, then a `pivotUpdating`/`pivotUpdated` or a `pivotAttaching`/`pivotAttached` per row it changes or adds. Nothing to write, nothing fired.
+`attach()` and `detach()` fire once for all their ids. `sync()` fires as Laravel writes: one `pivotDetaching`/`pivotDetached` for the rows it removes, then a `pivotUpdating`/`pivotUpdated` or a `pivotAttaching`/`pivotAttached` per row it changes or adds. Nothing to write, nothing fired. `detach()` with no ids reads the ids it deletes only when something listens to `pivotDetaching` or `pivotDetached` (a listener, an observer, `$dispatchesEvents`, or `Event::fake()`); otherwise it runs just the delete.
 
 `belongsToMany()`, `morphToMany()` and `morphedByMany()` fire them, with custom pivot models (`using()`) too. The trait goes on the model that declares the relation: `$user->roles()->attach()` fires on the user.
 
@@ -115,7 +117,7 @@ composer remove fico7489/laravel-pivot
 composer require ruvelo/laravel-pivot-events
 ```
 
-That's all. `Fico7489\Laravel\Pivot\Traits\PivotEventTrait`, `ExtendRelationsTrait`, `FiresPivotEventsTrait`, `Relations\BelongsToManyCustom` and `Relations\MorphToManyCustom` answer as this package's classes, so models and listeners keep working. Nothing loads until an old name is used.
+That's all. `Fico7489\Laravel\Pivot\Traits\PivotEventTrait`, `ExtendRelationsTrait`, `FiresPivotEventsTrait`, `ExtendFireModelEventTrait`, `Relations\BelongsToManyCustom` and `Relations\MorphToManyCustom` answer as this package's classes, so models and listeners keep working. Nothing loads until an old name is used.
 
 To have the code say what it runs, replace `Fico7489\Laravel\Pivot\` with `Ruvelo\PivotEvents\` in your `use` statements.
 
